@@ -1,0 +1,5 @@
+INFO: Sistem başladı
+ERROR: Veritabanı bağlantı hatası
+WARNING: Disk dolmak üzere
+INFO: Kullanıcı giriş yaptı
+ERROR: Dosya bulunamadı

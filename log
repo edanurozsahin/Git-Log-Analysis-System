@@ -1,0 +1,103 @@
+# =========================
+# 1. LOG CLASS
+# =========================
+class Log:
+    def __init__(self, level, message):
+        self.level = level
+        self.message = message
+
+    def __str__(self):
+        return f"{self.level}: {self.message}"
+
+
+# =========================
+# 2. GENERATOR (DOSYA OKUMA)
+# =========================
+def read_logs(file_path):
+    with open(file_path, "r", encoding="utf-8") as file:
+        for line in file:
+            yield line.strip()
+
+
+# =========================
+# 3. PARSE (SATIRI PARÇALA)
+# =========================
+def parse_log(line):
+    parts = line.split(":")
+    level = parts[0]
+    message = ":".join(parts[1:]).strip()
+    return Log(level, message)
+
+
+# =========================
+# 4. LOG ANALYZER (OOP)
+# =========================
+class LogAnalyzer:
+    def __init__(self):
+        self.logs = []
+
+    def load_logs(self, file_path):
+        for line in read_logs(file_path):
+            log = parse_log(line)
+            self.logs.append(log)
+
+    def filter_logs(self, level):
+        return [log for log in self.logs if log.level == level]
+
+    def count_logs(self, level):
+        return len(self.filter_logs(level))
+
+
+# =========================
+# 5. ITERATOR
+# =========================
+class LogIterator:
+    def __init__(self, logs):
+        self.logs = logs
+        self.index = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.index >= len(self.logs):
+            raise StopIteration
+
+        log = self.logs[self.index]
+        self.index += 1
+        return log
+
+
+# =========================
+# 6. DOSYAYA YAZMA
+# =========================
+def save_report(file_path, logs):
+    with open(file_path, "w", encoding="utf-8") as file:
+        for log in logs:
+            file.write(str(log) + "\n")
+
+
+# =========================
+# 7. MAIN (ÇALIŞTIRMA)
+# =========================
+def main():
+    analyzer = LogAnalyzer()
+    analyzer.load_logs("logs.txt")
+
+    error_logs = analyzer.filter_logs("ERROR")
+
+    print("Hata sayısı:", analyzer.count_logs("ERROR"))
+    print("Warning sayısı:", analyzer.count_logs("WARNING"))
+    print("Info sayısı:", analyzer.count_logs("INFO"))
+
+    print("\n--- ERROR LOGS ---")
+    iterator = LogIterator(error_logs)
+
+    for log in iterator:
+        print(log)
+
+    save_report("report.txt", error_logs)
+
+
+if __name__ == "__main__":
+    main()
